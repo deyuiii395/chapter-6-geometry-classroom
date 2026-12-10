@@ -155,25 +155,34 @@ lessons.push({
 p:102,no:"课堂探究 例1",title:"小正方体的拼搭与视图",
 q:"5 个棱长为 1 的正方体组成如图所示的几何体。<br>（1）该几何体的体积是____（立方单位），表面积是____（平方单位）。<br>（2）画出该几何体从前面和左面看到的图形。",
 steps:["分开数接触面","从前面看","从左面看"],
-notes:["每分开一对相贴的面，就多露出两个小正方形。","从前面看，按列记录最高层数。","从左面看，左右两端的高柱重合。"],
+notes:["每分开一对相贴的面，就多露出两个小正方形。","从前面看，按列记录最高层数。","视线从正前方转到左侧，近处的两块正好挡住后面的方块。"],
 draw(i,t){
 const a=i===0?t:0,b=i===1?t:i===2?1:0,c=i===2?t:0;
 let s='',k=72,dx=30*(1-b),dy=27*(1-b),gap=38*a,x0=205-1.5*k-dx/2-gap,y0=275+dy/2+gap/2;
-for(const [m,n] of [[2,0],[1,0],[0,0],[2,1],[0,1]]){
+// 先画远处的整列，再画近处的整列。同列由下往上画。
+const blocks=[[2,0],[2,1],[1,0],[0,0],[0,1]];
+for(const [m,n] of blocks){
 const x=x0+m*(k+gap),y=y0-n*(k+gap);
-if(n===0&&m!==1) s+=fade(a,poly([[x,y-k],[x+dx,y-k-dy],[x+dx+k,y-k-dy],[x+k,y-k]],'#ffb477'));
-s+=poly([[x,y-k],[x+dx,y-k-dy],[x+dx+k,y-k-dy],[x+k,y-k]],m===1||n?'#dfedff':a>.01?'#ffc690':'#dfedff')+
-poly([[x+k,y],[x+k+dx,y-dy],[x+k+dx,y-k-dy],[x+k,y-k]],m!==2&&!n&&a>.01?'#ffc690':'#86b5ef')+
-poly([[x,y],[x+k,y],[x+k,y-k],[x,y-k]],'#c9e1ff');
+const coveredTop=!n&&m!==1,coveredRight=!n&&m!==2;
+if(dy>0&&(!coveredTop||gap>0))
+ s+=poly([[x,y-k],[x+dx,y-k-dy],[x+dx+k,y-k-dy],[x+k,y-k]],coveredTop?'#ffc690':'#dfedff');
+if(dx>0&&(!coveredRight||gap>0))
+ s+=poly([[x+k,y],[x+k+dx,y-dy],[x+k+dx,y-k-dy],[x+k,y-k]],coveredRight?'#ffc690':'#86b5ef');
+s+=poly([[x,y],[x+k,y],[x+k,y-k],[x,y-k]],'#c9e1ff');
 }
 s+=txt(204,355,i===0?'前面 ↑':'前面',21,blue,650)+line(415,46,415,350,'#d9e1ee',1.5);
 if(!i) return s+txt(584,121,'小正方体',22,muted)+txt(584,177,'5 个',36,blue,700)+fade(a,txt(584,245,'相贴的面',22,muted)+txt(584,298,'4 对',36,orange,700));
 if(i===1) return s+fade(t,txt(582,122,'各列高度',22,muted)+txt(582,190,'2　1　2',33,blue,650)+txt(582,256,'共 5 个方格',22));
-for(const [m,n] of [[2,0],[1,0],[0,0],[2,1],[0,1]]){
-const x=545+(m-1)*68*(1-c),y=275-72*n;
-s+=poly([[x,y],[x+72,y],[x+72,y-72],[x,y-72]],'#b6eee4');
+// 正交投影。正面逐渐变窄，左侧面逐渐展开，五块始终保持相贴。
+const angle=c*Math.PI/2,w=c===1?0:k*Math.cos(angle),depth=k*Math.sin(angle);
+for(const [m,n] of blocks){
+const x=587+(m-1.5)*w+depth/2,y=275-k*n;
+if(depth>0&&(m===0||(m===2&&n===1)))
+ s+=poly([[x-depth,y],[x,y],[x,y-k],[x-depth,y-k]],'#b6eee4');
+if(w>0&&c<1)
+ s+=poly([[x,y],[x+w,y],[x+w,y-k],[x,y-k]],'#c9e1ff');
 }
-return s+txt(581,355,'左面',21,teal,650);
+return s+txt(587,355,c===1?'左面':'转向左面',21,teal,650);
 },
 ans:"解：（1）体积为 5 × 1 = <b>5</b>（立方单位）。<br>有 4 对面相贴，表面积为 5 × 6 − 4 × 2 = <b>22</b>（平方单位）。<br>（2）前面三列的高度依次为 2、1、2，左面只有一列，高为 2。",
 ex:"在中间凹处补上一个相同的正方体，表面积怎样变化？",
