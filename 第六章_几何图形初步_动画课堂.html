@@ -5,6 +5,8 @@
 aside{min-width:0;padding:clamp(18px,1.8vw,32px);align-self:start;position:sticky;top:0;display:flex;flex-direction:column;gap:15px}.stage{background:radial-gradient(#dce6f3 .85px,transparent 1px) 0 0/20px 20px,#fbfdff;border:1px solid #e3ebf6;border-radius:14px;display:grid;align-items:center;overflow:hidden}#view{display:block;width:100%;height:auto;max-height:55vh;stroke-linejoin:round;stroke-linecap:round;text-anchor:middle;dominant-baseline:central;fill:#183451;font-size:22px}.steps{display:flex;flex-wrap:wrap;gap:5px}.steps button{color:#56708d;font-size:clamp(14px,1.1vw,18px);padding:7px 10px}.steps .active{color:#194fbc;background:#e9f1ff}.steps small{font:600 14px Arial;color:inherit}.note{font-size:clamp(17px,1.36vw,22px);font-weight:500;padding:0 6px;display:flex;align-items:start;gap:10px}.note:before{content:'';display:block;flex:none;width:5px;height:1.1em;margin-top:.27em;background:#efc744;border-radius:3px}.controls{gap:12px;margin-top:3px}.primary{color:white;background:var(--b);padding:11px 18px}.primary:hover{background:#194daa}input{min-width:40px;flex:1;accent-color:var(--b);height:24px}.controls button{flex:none}#reset{padding:8px}footer{padding:20px 0 25px;gap:10px}#numbers{display:flex;gap:clamp(2px,.48vw,10px)}#numbers button{font:600 16px Arial;color:var(--m);width:clamp(30px,3vw,46px);height:40px;padding:0}#numbers .active{background:#183451;color:white}#counter{display:none}dialog{color:inherit;max-width:94vw;width:550px;border:none;border-radius:18px;padding:20px 24px;max-height:88vh}dialog::backdrop{background:#0b244d66}dialog h2{margin:0;font-size:22px}dialog h3{color:#526c8d;font-size:14px;margin:15px 0 4px}dialog button.entry{display:grid;grid-template-columns:125px 1fr;text-align:left;width:100%;font-size:16px;white-space:normal;padding:8px}dialog button span{color:#5f7595;font-size:14px}dialog .active{background:#edf4ff;color:var(--b)}.focus section,.focus .trail{display:none}.focus article{display:block;margin-top:12px}.focus aside{padding:16px 3vw}.focus #view{max-height:calc(100vh - 345px);min-height:290px}.focus .steps:before{content:attr(data-label);margin:auto 15px auto 0;font-weight:bold;color:var(--b)}
 @media(min-width:951px){article{overflow:clip}section{min-height:min(65vh,720px)}}@media(max-height:820px) and (min-width:951px){.bar{height:58px}.trail{min-height:47px}section,aside{padding:18px 22px}aside{gap:10px}h1{margin:8px 0}.prose{line-height:1.65}#answer{margin-top:14px}summary{padding:10px 4px}footer{padding:13px 0}#view{max-height:49vh}.steps button{padding:6px 8px}}
 @media(max-width:950px){article{display:flex;flex-direction:column}section{width:100%;border:none;border-bottom:1px solid var(--l)}aside{width:100%;position:static}.bar,main,footer{width:94%}.brand small,#numbers{display:none}#counter{display:block}.trail{font-size:14px;flex-wrap:wrap;gap:4px 8px;padding:11px 0;min-height:46px}.bar{height:59px}.brand{font-size:17px;gap:6px}.logo{width:31px}.row{gap:3px}.row button{padding:7px}.row button span{display:none}.controls{gap:5px}.controls button{padding:9px;font-size:14px}.steps{gap:2px}.steps button{padding:6px;font-size:13px}.prose{line-height:1.7}section{padding:18px}h1{margin:7px 0 10px}.source,summary{font-size:16px}summary{padding:10px 2px}#answer{margin-top:12px}aside{padding:14px 10px}.stage{background-size:14px 14px}.note{font-size:16px}.focus aside{padding:10px}.focus #view{min-height:0;max-height:none}dialog button.entry{grid-template-columns:98px 1fr;font-size:14px}dialog button span{font-size:12px}}
+@media(min-width:951px){#numbers{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:clamp(1px,.28vw,5px);flex:1;min-width:0}#numbers button{width:100%;font-size:clamp(13px,1.1vw,16px)}footer>button{flex:none}}
+@media(min-width:951px) and (max-width:1120px){#numbers{grid-template-columns:repeat(13,1fr)}}
 </style>
 <header><div class="bar"><div class="brand"><svg class="logo" viewBox="0 0 40 44"><path d="M20 1 39 11 20 21 1 11Z" fill="#80acff"/><path d="M1 13 19 23V43L1 33Z" fill="#2864dc"/><path d="M39 13 21 23V43L39 33Z" fill="#163e94"/><path d="M20 1 30 6 11 16 1 11Z" fill="#ffda64"/></svg>几何图形初步<small>人教版 · 七年级上册　/　第六章</small></div><div class="row"><button id="menu" class="outline"></button><button id="focus" title="放大演示"></button><button id="full" title="全屏" aria-label="全屏"></button></div></div></header>
 <main><div class="trail" id="trail"></div><article><section><div class="source" id="source"></div><h1 id="heading"></h1><div class="prose" id="question"></div><details id="answer" open><summary>解答</summary><div class="prose" id="ans"></div></details><details id="extra"><summary>拓展</summary><div class="prose"><div id="ex"></div><details id="solution"><summary>查看答案</summary><div id="sol"></div></details></div></details></section>
@@ -597,6 +599,267 @@ ans:"解：任意三点不共线时，直线条数最多。<br>（1）3 + 2 + 1 
 ex:"平面上有 5 个不同的点，恰有 3 个点共线，其余任意三点均不共线。可以画几条不同的直线？",
 sol:"5 × 4 ÷ 2 = 10（对）。共线的 3 个点对应的 3 对只确定 1 条直线，所以可画 10 − 3 + 1 = 8（条）。"
 });
+;(()=>{
+const clamp=x=>Math.max(0,Math.min(1,x)),show=(t,s)=>'<g opacity="'+clamp(t)+'">'+s+'</g>',
+point=(x,y,n,c=ink,off=31)=>dot(x,y,5.6,c)+txt(x,y+off,n,23,c,700),
+seg=(a,b,y,t,c,w=7)=>t<=0?'':line(a,y,a+(b-a)*t,y,c,w),
+measure=(a,b,y,n,c=ink,dy=-21)=>line(a,y,b,y,c,2)+line(a,y-7,a,y+7,c,2)+line(b,y-7,b,y+7,c,2)+txt((a+b)/2,y+dy,n,21,c,630),
+result=(s,t,c=blue)=>show(4*t-3,txt(380,354,s,26,c,700));
+lessons.push({
+ p:108,no:'课堂探究 例1',title:'用尺规作线段 2a − b',
+ q:'如图，已知线段 <i>a</i>，<i>b</i>（<i>a</i> ＞ <i>b</i>）。用直尺和圆规画出线段 <i>c</i>，使 <i>c</i> ＝ 2<i>a</i> − <i>b</i>。',
+ steps:['截取第一段','再截一段','反向截取','标出结果'],
+ notes:['以 A 为端点画射线，用圆规量取长度 a，确定 B。','保持圆规开口不变，以 B 为圆心，在射线上截取 BC＝a。','改用长度 b，以 C 为圆心向左截取 CD＝b。','从 AC 中减去 CD，留下的 AD 就是所求线段。'],
+ durations:[3400,3200,3400,2400],
+ draw(i,t){
+ const A=110,B=370,C=630,D=475,y=225,centers=[A,B,C],ends=[B,C,D],names=['B','C','D'];
+ let s=measure(74,334,69,'a',blue)+measure(431,586,69,'b',orange)+line(110,y,702,y,ink,2)+txt(702,y+31,'X',21,ink,600)+poly([[702,y],[688,y-6],[688,y+6]],ink)+point(A,y,'A');
+ for(let j=0;j<=Math.min(i,2);j++){
+  const x=centers[j],z=ends[j],r=Math.abs(z-x),dir=Math.sign(z-x),q=i>j?1:t,col=j===2?orange:blue;
+  const pt=a=>[x+dir*r*Math.cos(a),y+r*Math.sin(a)],a=42/r,start=pt(-a),cur=pt(-a+2*a*clamp(q/.7));
+  s+=seg(x,z,y,clamp((q-.34)/.36),col,6);
+  if(q>0)s+='<path d="M'+start+' A'+r+' '+r+' 0 0 '+(dir>0?1:0)+' '+cur+'" fill="none" stroke="'+col+'" stroke-width="2.4"/>';
+  if(j===i){
+   const h=[(x+cur[0])/2,111];
+   s+=show(Math.min(8*q,6*(1-q)),line(x,y,...h,muted,4)+line(...h,...cur,muted,4)+dot(...h,7,ink)+dot(...cur,5,col)+dot(x,y,5,col));
+  }
+  s+=show((q-.36)*5,point(z,y,names[j],col));
+ }
+ if(i>=2)s+=show(i===3?1:4*t-3,measure(D,C,158,'b',orange));
+ if(i===3)s+=seg(A,D,y,t,teal,8)+dot(A,y,5.6,teal)+dot(D,y,5.6,teal);
+ return s+result(['AB ＝ a','AC ＝ a ＋ a ＝ 2a','CD ＝ b','AD ＝ AC − CD ＝ 2a − b'][i],t,i===3?teal:blue);
+ },
+ ans:'作法：画射线 AX。<br>① 在射线上依次截取 AB＝BC＝<i>a</i>。<br>② 从 C 向 A 截取 CD＝<i>b</i>。<br>③ 因为 AC＝2<i>a</i>，所以 <b>AD＝2<i>a</i>−<i>b</i></b>，线段 AD 即为所求。',
+ ex:'若 a＝5 cm，b＝3 cm，所作线段长多少？',sol:'AD＝2 × 5 − 3＝7（cm）。'
+},{
+ p:108,no:'课堂探究 例2',title:'点 Q 在点 P 的哪一侧？',
+ q:'已知线段 MN 上有 P，Q 两点，MN＝32 cm，MP＝17 cm，PQ＝6 cm。求 NQ 的长。',
+ steps:['求出 PN','Q 在左侧','Q 在右侧','比较两解'],
+ notes:['先固定点 P，用全长减去 MP。','从 P 向左量 6 cm，Q 到 N 要经过 P。','从 P 向右量 6 cm，Q 在 P 与 N 之间。','两个位置都在线段 MN 上，且到 P 的距离都是 6 cm。'],
+ draw(i,t){
+ const M=76,N=684,P=399,L=285,R=513;
+ const row=(y,q,prog)=>{
+  const col=q<P?orange:teal,x=P+(q-P)*clamp(prog*1.6);
+  let s=line(M,y,N,y,ink,3)+seg(P,N,y,1,blue,5)+seg(P,x,y,1,col,7);
+  s+=show(4*prog-2,measure(q,N,y+(i===3?48:61),q<P?'21 cm':'9 cm',col,22));
+  s+=point(M,y,'M',ink,-28)+point(N,y,'N',ink,-28)+point(P,y,'P',blue,-28);
+  return s+dot(x,y,6,col)+show(5*prog-1.8,txt(x,y-28,q<P?'Q₁':'Q₂',23,col,700)+measure(Math.min(q,P),Math.max(q,P),y-58,'6',col));
+ };
+ if(!i)return measure(M,N,78,'32 cm')+line(M,186,N,186)+seg(P,N,186,t,blue)+point(M,186,'M')+point(P,186,'P',blue)+point(N,186,'N')+measure(M,P,133,'17 cm',muted)+show(t,measure(P,N,133,'15 cm',blue))+result('PN ＝ 32 − 17 ＝ 15（cm）',t);
+ if(i===3)return row(99,L,1)+row(305,R,1)+show(t,line(L,155,L,276,orange,1.5,'5 6')+line(R,183,R,210,teal,1.5,'5 6'));
+ return row(174,i===1?L:R,t)+result(i===1?'NQ₁ ＝ 15 ＋ 6 ＝ 21（cm）':'NQ₂ ＝ 15 − 6 ＝ 9（cm）',t,i===1?orange:teal);
+ },
+ ans:'PN＝MN−MP＝32−17＝15（cm）。<br>① Q 在 P 左侧时，NQ＝NP＋PQ＝15＋6＝21（cm）。<br>② Q 在 P 右侧时，NQ＝NP−PQ＝15−6＝9（cm）。<br>所以 NQ 的长为 <b>21 cm 或 9 cm</b>。',
+ ex:'若把 PQ 改为 16 cm，其余条件不变，还有两种可能吗？',sol:'没有。PN＝15 cm，往右量 16 cm 会超出线段。Q 只能在 P 左侧，NQ＝31 cm。'
+},{
+ p:108,no:'课堂探究 例3',title:'从家到学校，哪条路最近？',
+ q:'如图，从小明家到学校有 4 条路，其中沿路线③走最近，其数学依据是________。',
+ steps:['描出四条路','同速出发','把路拉直比较'],
+ notes:['四条路线的起点和终点都相同，哪一条是线段？','四个点同时、同速前进。观察哪个点先到学校。','把每条路线按原长拉直，左端对齐，再比较右端。'],
+ linear:[1],durations:[3400,5600,3600],
+ draw(i,t){
+ const cols=[blue,'#7d60c5',teal,orange],tags=['①','②','③','④'],y=203;
+ const paths=cols.map((_,j)=>Array.from({length:141},(_,n)=>{
+  const v=n/140;return [114+522*v,y+[ -128*Math.sin(Math.PI*v),-54*Math.sin(Math.PI*v)*(1+.34*Math.sin(4*Math.PI*v)),0,113*(1-Math.abs(2*v-1))][j]];
+ }));
+ let s='',marks='';
+ paths.forEach((p,j)=>{
+  const d=[0];for(let k=1;k<p.length;k++)d.push(d[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
+  const total=d.at(-1),col=cols[j],q=i===2?t:0,yy=72+79*j;
+  // 将每一小段的方向逐渐转至水平，保留其长度。
+  const a=[[114-28*q,y+(yy-y)*q]];
+  for(let k=1;k<p.length;k++){
+   const angle=Math.atan2(p[k][1]-p[k-1][1],p[k][0]-p[k-1][0])*(1-q),len=d[k]-d[k-1];
+   a.push([a[k-1][0]+len*Math.cos(angle),a[k-1][1]+len*Math.sin(angle)]);
+  }
+  const dist=i===0?total*clamp(4*t-j):i===1?Math.min(total,t*610):total;
+  let k=Math.min(139,Math.max(0,d.findIndex(x=>x>=dist)-1)),f=(dist-d[k])/(d[k+1]-d[k]);
+  const tip=a[k].map((v,l)=>v+f*(a[k+1][l]-v));
+  const path=(c,w,n)=>'<polyline points="'+a.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-dasharray="'+n+' 1000"/>';
+  s+=path('#cbd8e6',3,900)+path(col,j===2?6:4,dist);
+  if(i===1)marks+=dot(...tip,9,'white')+dot(...tip,6.5,col);
+  const x0=375,lab=[48,122,182,342][j];
+  marks+=txt(x0+(50-x0)*q,lab+(yy-lab)*q,tags[j],24,col,700);
+ });
+ if(i<2)s+=txt(64,y,'家',23,ink,650)+txt(689,y,'学校',23,ink,650)+dot(114,y,6)+dot(636,y,6);
+ else s+=show(5*t-4,line(608,42,608,344,teal,2,'6 6')+txt(380,370,'两点之间，线段最短',25,teal,700));
+ return s+marks;
+ },
+ ans:'路线③是连接家和学校的线段，其他三条路都是曲线或折线。依据是<b>两点之间，线段最短</b>。',
+ ex:'家和学校两点之间的距离，指的是哪条路线的长度？',sol:'路线③的长度。连接两点的线段的长度叫作这两点间的距离。'
+},{
+ p:108,no:'课堂探究 例4',title:'两个中点之间的距离',
+ q:'如图，点 C 在线段 AB 上，AB＝30，AC＝12。点 M，N 分别是线段 AB，BC 的中点。<br>（1）求 CN 的长度。<br>（2）求 MN 的长度。',
+ steps:['求 BC','平分 BC','平分 AB','比较 BM 与 BN'],
+ notes:['从全长 AB 中去掉 AC，剩下的是 BC。','N 是 BC 的中点，CN 和 NB 等长。','M 是 AB 的中点，BM 是 AB 的一半。','把 BM 和 BN 的右端对齐，长出来的部分就是 MN。'],
+ draw(i,t){
+ const A=80,C=320,M=380,N=500,B=680,y=183;
+ let s=line(A,y,B,y,ink,3)+measure(A,B,54,'AB ＝ 30')+measure(A,C,113,'12',muted);
+ if(!i)s+=seg(C,B,y,t,blue)+show(t,measure(C,B,113,'18',blue));
+ if(i===1)s+=seg(C,N,y,t,teal)+seg(B,N,y,t,orange)+show(t,measure(C,N,113,'9',teal)+measure(N,B,113,'9',orange));
+ if(i===2)s+=seg(A,M,y,t,teal)+seg(B,M,y,t,blue)+show(t,measure(A,M,260,'15',teal,22)+measure(M,B,260,'15',blue,22));
+ if(i===3)s+=seg(M,B,262,1,blue,8)+seg(N,B,302-40*t,1,orange,8)+txt(272,262,'BM ＝ 15',20,blue,650)+show(1-t,txt(272,302,'BN ＝ 9',20,orange,650))+seg(M,N,y,t,teal)+line(M,224,M,267,muted,1.6,'5 4')+line(N,224,N,302-40*t,muted,1.6,'5 4')+line(B,224,B,302-40*t,muted,1.6,'5 4')+measure(N,B,113,'9',orange);
+ for(const [x,n,c] of [[A,'A',ink],[C,'C',ink],[M,'M',blue],[N,'N',teal],[B,'B',ink]])s+=point(x,y,n,c);
+ return s+result(['BC ＝ 30 − 12 ＝ 18','CN ＝ 18 ÷ 2 ＝ 9','BM ＝ 30 ÷ 2 ＝ 15','MN ＝ BM − BN ＝ 15 − 9 ＝ 6'][i],t);
+ },
+ ans:'（1）BC＝AB−AC＝30−12＝18。<br>因为 N 是 BC 的中点，所以 <b>CN</b>＝BN＝18÷2＝<b>9</b>。<br>（2）因为 M 是 AB 的中点，所以 BM＝30÷2＝15。<br>因此 <b>MN</b>＝BM−BN＝15−9＝<b>6</b>。',
+ ex:'若只知道 AC＝12，其他位置关系不变，能确定 MN 的长吗？',sol:'能。MN＝BM−BN＝(AB−BC)÷2＝AC÷2＝6。'
+});
+})();
+
+;(()=>{
+const cut=v=>Math.max(0,Math.min(1,v)),fade=(t,s)=>'<g opacity="'+cut(t)+'">'+s+'</g>',
+opts=(...a)=>'<div class="options">'+a.map((v,j)=>'<span>'+'ABCD'[j]+'．'+v+'</span>').join('')+'</div>',
+head=s=>txt(380,37,s,23,ink,650),result=(s,t)=>fade(5*t-4,txt(380,353,s,27,blue,700)),
+pt=(x,y,n,c=ink)=>dot(x,y,5.5,c)+txt(x,y+30,n,23,c,650),
+bar=(a,b,y,t,c)=>line(a,y,a+(b-a)*cut(t),y,c,7),
+dim=(a,b,y,n,c=ink)=>line(a,y,b,y,c,2)+line(a,y-7,a,y+7,c,2)+line(b,y-7,b,y+7,c,2)+txt((a+b)/2,y-20,n,21,c,600),
+axis=(xs,ns,y)=>line(xs[0],y,xs[xs.length-1],y,ink,3)+xs.map((x,j)=>pt(x,y,ns[j])).join(''),
+tick=(x,y)=>line(x-4,y+9,x+4,y-9,ink,2.4);
+lessons.push({
+p:108,no:'A组 第1题',title:'同一直线上两点间的距离',
+q:'若 A，B，C 三点在同一直线上，线段 AB = 6 cm，BC = 2 cm，则 A，C 两点间的距离是（　　）'+opts('8 cm','4 cm','8 cm 或 4 cm','无法确定'),
+steps:['向右量取','向左量取','比较两种位置'],notes:['以 B 为起点，向右量取 2 cm，得到点 C。','换一个方向，点 C 落在 A、B 之间。','两种位置都满足 BC = 2 cm，不能漏掉其中一种。'],
+draw(i,t){
+ const row=(y,d,u)=>{const b=520,x=b+140*d*cut(u*1.5),c=d>0?teal:orange;
+ return line(65,y,695,y,'#acbed2',2)+bar(100,b,y,1,blue)+bar(b,x,y,u?1:0,c)+dim(100,b,y-53,'6 cm',blue)+pt(100,y,'A')+pt(b,y,'B')+fade(u*5-1.5,pt(x,y,'C',c))+fade(5*u-3,dim(Math.min(b,x),Math.max(b,x),y-13,'2 cm',c))+fade(5*u-4,txt(380,y+64,'AC = '+(d>0?'8':'4')+' cm',22,c,650))};
+ if(i===2)return row(99,1,1)+row(269,-1,1)+result('AC = 8 cm 或 4 cm',t).replace('y="353"','y="378"');
+ return head(i?'C 在 A、B 之间':'B 在 A、C 之间')+row(185,i?-1:1,t)+result(i?'6 − 2 = 4（cm）':'6 + 2 = 8（cm）',t);
+},
+ans:'当 B 在 A、C 之间时，AC = AB + BC = 6 + 2 = 8（cm）。<br>当 C 在 A、B 之间时，AC = AB − BC = 6 − 2 = 4（cm）。<br>故选 <b>C</b>。',
+ex:'若 AB = 6 cm，BC = 9 cm，三点仍在同一直线上，AC 可能是多少？',sol:'AC = 6 + 9 = 15（cm），或 AC = 9 − 6 = 3（cm）。'
+},{
+p:108,no:'A组 第2题',title:'由中点求线段的长',
+q:'如图，CB = 4 cm，DB = 7 cm，点 D 为 AC 的中点，则 AD 的长为（　　）'+opts('3 cm','4 cm','5 cm','6 cm'),
+steps:['从 DB 中去掉 CB','把 DC 移到 AD'],notes:['DB 包含 DC 和 CB，先找出两条已知线段的公共部分。','D 是 AC 的中点。将 DC 向左平移，正好与 AD 重合。'],
+draw(i,t){
+ const a=i?1:t,x=268-168*(i?t:0),y=196-(i?65*Math.sin(Math.PI*t):0);
+ let s=head(i?'中点把 AC 分成相等的两段':'DB = DC + CB')+dim(268,660,101,'7 cm',blue)+dim(436,660,154,'4 cm',orange)+bar(268,660,196,1,blue)+bar(660,436,196,a,orange)+line(100,196,268,196,ink,3);
+ s+=fade(4*a-3,bar(268,436,196,1,teal)+dim(268,436,270,'3 cm',teal));
+ if(i)s+=bar(x,x+168,y,1,teal)+fade(t*6-5,tick(184,196)+tick(352,196));
+ return s+[100,268,436,660].map((x,j)=>pt(x,196,'ADCB'[j])).join('')+result(i?'AD = DC = 3 cm':'DC = 7 − 4 = 3（cm）',t);
+},
+ans:'DC = DB − CB = 7 − 4 = 3（cm）。<br>因为点 D 是 AC 的中点，所以 AD = DC = 3 cm。故选 <b>A</b>。',
+ex:'按图中的位置，AB 的长是多少？',sol:'AB = AD + DB = 3 + 7 = 10（cm）。'
+},{
+p:108,no:'A组 第3题',title:'用线段的和与差填空',
+q:'如图，C，D 是线段 AB 上不同的两点。<br>（1）AC = ____ − CD，BD = ____ − CD；<br>（2）AC = ____ − BC，BD = ____ − AD；<br>（3）AB = ____ + ____ + ____。',
+steps:['减去 CD','从 AB 中减去','三段相加'],notes:['分别从 AD 和 BC 中去掉中间的 CD。','两次都从整条 AB 开始，观察减去的部分。','沿着 A 到 B 的方向依次经过 C、D，三段首尾相接。'],
+draw(i,t){
+ const xs=[80,272,432,680],names='ACDB',a=cut(t*2),b=cut(t*2-1);
+ if(i===2){let s=head('从 A 到 B，依次拼接三段');for(let j=0;j<3;j++){const z=cut(3*t-j),c=[blue,orange,teal][j],y=190-75*(1-z);s+=bar(xs[j],xs[j+1],y,1,c)+txt((xs[j]+xs[j+1])/2,y-29,['AC','CD','DB'][j],23,c,650)}
+ return s+axis(xs,names,190)+result('AB = AC + CD + DB',t)}
+ const row=(y,u,h)=>{const l=h?(i?80:272):272,r=h?432:(i?680:432),x=h?432:80,z=h?680:272;
+ return line(80,y,680,y,'#c5d4e2',3)+bar(x,z,y,1,teal)+bar(l,r,y-52*u,1,orange)+txt((l+r)/2,y-52*u-24,h?(i?'AD':'CD'):(i?'BC':'CD'),21,orange,650)+xs.map((v,j)=>pt(v,y,names[j])).join('')+fade(u*4-3,txt(380,y+67,h?(i?'BD = AB − AD':'BD = BC − CD'):(i?'AC = AB − BC':'AC = AD − CD'),23,teal,650))};
+ return row(100,a,0)+row(295,b,1)
+},
+ans:'（1）AC = <b>AD</b> − CD，BD = <b>BC</b> − CD。<br>（2）AC = <b>AB</b> − BC，BD = <b>AB</b> − AD。<br>（3）AB = <b>AC + CD + DB</b>。',
+ex:'按图中的位置，AD + BC 比 AB 多了哪一段？',sol:'CD 被计算了两次，因此 AD + BC = AB + CD。'
+},{
+p:109,no:'A组 第4题',title:'作线段 AB = b − 2a',
+q:'如图，已知线段 <i>a</i>，<i>b</i>，作一条线段 AB，使它等于 <i>b</i> − 2<i>a</i>。',
+steps:['截取 b','截去一个 a','再截去一个 a'],notes:['在射线上从 A 开始截取 AC = b。','从 C 向 A 量取 CD = a。','从 D 继续向 A 量取 DB = a，留下的线段就是 AB。'],
+draw(i,t){
+ const a=i?1:t,b=i>1?1:i?t:0,c=i===2?t:0;
+ let s=dim(100,660,63,'b',blue)+dim(100,260,115,'a',orange)+line(100,231,710,231,ink,2)+poly([[710,231],[696,225],[696,237]],ink)+txt(721,261,'X',21)+bar(100,660,231,a,blue)+pt(100,231,'A')+fade(a*7-6,pt(660,231,'C'));
+ if(!i)s+=fade(t*8-1,dim(100,660,63+168*t,'b',blue));
+ for(const [x,v,n] of [[660,b,'D'],[500,c,'B']]){
+ if(!v)continue;
+ const p=100+(x-260)*v,y=115+116*v;
+ s+=bar(x,x-160,231,v,orange)+fade(v*7,dim(p,p+160,y,'a',orange))+fade(v*7-6,pt(x-160,231,n));
+ }
+ return s+fade(6*c-5,bar(100,340,231,1,teal)+dot(100,231,5.5,teal)+dot(340,231,5.5,teal))+result(['AC = b','AD = b − a','AB = b − 2a'][i],t);
+},
+ans:'作射线 AX，在射线上截取 AC = <i>b</i>。<br>从 C 向 A 依次截取 CD = DB = <i>a</i>。<br>则 <b>AB = AC − CD − DB = <i>b</i> − 2<i>a</i></b>。',
+ex:'若 b = 2a，作出的点 B 在哪里？',sol:'两次截取后恰好回到 A，点 B 与点 A 重合，长度为 0。'
+},{
+p:109,no:'A组 第5题',title:'连续两次取中点',
+q:'如图，已知 M 是线段 AB 的中点，N 是线段 MB 的中点。如果 MN = 3 cm，求 AN 的长。',
+steps:['还原 MB','还原 AM','求 AN'],notes:['N 是 MB 的中点，MN 和 NB 等长。','M 是 AB 的中点，AM 与整个 MB 等长。','从 A 到 N 只经过 AM 和 MN，不要多算 NB。'],
+draw(i,t){
+ const a=i?1:t,b=i===0?0:i===1?t:1;
+ let s=head(['MN = NB','AM = MB','AN = AM + MN'][i])+bar(380,530,197,1,orange)+dim(380,530,149,'3 cm',orange)+bar(530,680,197,a,orange)+fade(4*a-3,dim(530,680,149,'3 cm',orange))+bar(380,80,197,b,blue)+fade(4*b-3,dim(80,380,149,'6 cm',blue));
+ if(i<2)s+=fade(4*a-3,dim(380,680,93,'6 cm',teal));
+ if(i===2)s+=bar(80,530,197,t,teal)+fade(t*4-3,dim(80,530,89,'9 cm',teal));
+ return s+axis([80,380,530,680],'AMNB',197)+result(['MB = 3 + 3 = 6（cm）','AM = MB = 6 cm','AN = 6 + 3 = 9（cm）'][i],t);
+},
+ans:'因为 N 是 MB 的中点，所以 MB = 2MN = 6 cm。<br>因为 M 是 AB 的中点，所以 AM = MB = 6 cm。<br>因此 <b>AN = AM + MN = 6 + 3 = 9（cm）</b>。',
+ex:'若只知道 AN = 12 cm，MN 等于多少？',sol:'AM = 2MN，所以 AN = 3MN，MN = 12 ÷ 3 = 4（cm）。'
+},{
+p:109,no:'B组 第6题',title:'中点与两个三等分点',
+q:'已知 C 是线段 AB 的中点，D 是线段 AC 的三等分点。若线段 AB = 12 cm，线段 BD 的长为（　　）'+opts('10 cm','8 cm','10 cm 或 8 cm','2 cm 或 4 cm'),
+steps:['平分 AB','三等分 AC','取靠近 A 的点','取靠近 C 的点'],notes:['C 是中点，所以 AC 为 AB 的一半。','在 AC 上每隔 2 cm 做一个标记，内部有两个三等分点。','取第一个三等分点，AD₁ 占一份。','取第二个三等分点，AD₂ 占两份。'],
+draw(i,t){
+ const a=i?1:t,b=i>1?1:i?t:0,x=i===2?180:280;
+ let s=head(['AB = 12 cm','AC = 6 cm','D 取第一个三等分点','D 取第二个三等分点'][i])+dim(80,680,102,'12 cm',blue)+line(80,202,680,202,ink,3)+bar(80,380,202,a,blue)+fade(4*a-3,dim(80,380,153,'6 cm',blue));
+ for(let j=0;j<3;j++){const l=80+100*j,v=cut(3*b-j);s+=bar(l,l+100,202,v,j===1?teal:blue)+fade(v*5-4,dim(l,l+100,290,'2 cm',teal))}
+ if(i>1)s+=bar(x,680,202,t,orange);
+ s+=pt(80,202,'A')+pt(380,202,'C')+pt(680,202,'B');
+ for(const [j,n] of ['D₁','D₂'].entries())s+=fade(3*b-j,pt(180+100*j,202,n,i===j+2?orange:ink));
+ return s+result(['AC = 12 ÷ 2 = 6（cm）','每份长 6 ÷ 3 = 2（cm）','BD₁ = 12 − 2 = 10（cm）','BD₂ = 12 − 4 = 8（cm）'][i],t);
+},
+ans:'AC = AB ÷ 2 = 6（cm），每一份长 6 ÷ 3 = 2（cm）。<br>若 AD = 2 cm，则 BD = 12 − 2 = 10（cm）。<br>若 AD = 4 cm，则 BD = 12 − 4 = 8（cm）。<br>故选 <b>C</b>。',
+ex:'若 AB = 18 cm，其他条件不变，BD 有哪些可能的长度？',sol:'AC = 9 cm，AD = 3 cm 或 6 cm，所以 BD = 15 cm 或 12 cm。'
+});
+})();
+
+;(()=>{
+const clamp=x=>Math.max(0,Math.min(1,x)), show=(a,s)=>'<g opacity="'+clamp(a)+'">'+s+'</g>';
+const ratio=(x,y,label,c)=>txt(x,y,label,23,c,650);
+const axis=(x,y,w,n)=>line(x,y,x+w,y,ink,3)+Array.from({length:n+1},(_,j)=>{
+ const h=j%5===0?13:6;
+ return line(x+w*j/n,y-h,x+w*j/n,y+h,muted,1.7)
+}).join('');
+const arrow=(x,y,d,c)=>line(x,y,x+d*48,y,c,3)+poly([[x+d*48,y],[x+d*36,y-6],[x+d*36,y+6]],c,c);
+const exact=x=>Math.abs(x-Math.round(x))<1e-7?String(Math.round(x)):String(+x.toFixed(2));
+lessons.push({
+p:109,no:'C组 第7题',title:'三等分点与动点相遇',
+q:'若线段上的一个点把这条线段分成长度比为 1∶2 的两条线段，就称这个点是这条线段的<b>三等分点</b>。例如，点 C 在线段 AB 上，AC∶CB＝1∶2。一条线段有两个三等分点。<br>（1）DE＝15 cm，点 P 是 DE 的三等分点，求 DP 的长。<br>（2）AB＝15 cm。点 P 从 A 出发，沿射线 AB 以 1 cm/s 的速度向 B 运动。点 Q 从 B 出发，先向 A 运动，与 P 重合后立即反向，与 P 同向运动。Q 的速度始终为 2 cm/s。两点同时出发，设运动时间为 <i>t</i> s。<br>① 两点重合时，求 <i>t</i> 的值。<br>② P 是线段 AQ 的三等分点时，求 <i>t</i> 的值。',
+steps:['两个分点','相向而行','相遇前 1∶2','相遇前 2∶1','折返后'],
+durations:[4300,5200,3800,3300,5500],linear:[1,2,3,4],
+notes:['从 D 出发，走一份或两份都能到达三等分点。','每秒两点间的距离缩短 3 cm。相遇后，Q 立即转向。','从出发时重看。蓝段 AP 占一份，橙段 PQ 占两份。','继续向前，蓝段 AP 占两份时，橙段 PQ 只占一份。','相遇后 Q 走得更快。此时 AP 始终比 PQ 长 5 cm。'],
+draw(i,u){
+ if(!i){
+  const v=clamp(2*u),w=clamp(2*u-1),L=110,R=650;
+  let s=txt(380,35,'把线段分成长度相等的三份',24,ink,650);
+  for(const [j,y] of [112,263].entries()){
+   const p=j?w:v,x=L+180*(j+1)*p;
+   s+=axis(L,y,R-L,15)+line(L,y,x,y,blue,7)+line(x,y,R,y,orange,7);
+   for(const a of [L,R])s+=dot(a,y,6,ink)+txt(a,y+32,a===L?'D':'E',22,ink,650);
+   for(const a of [290,470])s+=line(a,y-12,a,y+12,ink,2);
+   s+=dot(x,y,7,blue)+txt(x,y-28,j?'P₂':'P₁',23,blue,650);
+   s+=show(5*p-4,ratio(380,y+61,j?'DP∶PE＝2∶1，DP＝10 cm':'DP∶PE＝1∶2，DP＝5 cm',teal));
+  }
+  return s+txt(380,373,'每份长 15 ÷ 3＝5（cm）',22,muted);
+ }
+ const start=[0,0,0,3,5][i],end=[0,5,3,30/7,10][i],v=clamp(u/.88),t=start+(end-start)*v;
+ const p=t,q=i===4?2*t-5:15-2*t,X=n=>80+40*n,A=X(0),B=X(15),P=X(p),Q=X(q),y=180;
+ const final=v===1,clock=i===3&&final?'30/7':exact(t);
+ let s=txt(380,32,'t ＝ '+clock+' s',27,ink,700)+axis(A,y,B-A,15);
+ for(const x of [A,B])s+=txt(x+(x===A?-24:24),y+28,x===A?'A':'B',23,ink,650)+dot(x,y,5);
+ s+=line(A,y,P,y,blue,7)+line(P,y,Q,y,orange,7);
+ for(let k=1;k<15;k++)s+=line(X(k),y-4,X(k),y+4,'#ffffff',1.5);
+ s+=dot(P,y,8,blue)+dot(Q,y,Math.abs(P-Q)<1?4.5:8,orange);
+ s+=line(P,y-10,P,134,blue,1.8,'4 4')+txt(P,114,'P',24,blue,700);
+ s+=line(Q,y+10,Q,222,orange,1.8,'4 4')+txt(Q,243,'Q',24,orange,700);
+ if(!final)s+=arrow(P+14,114,1,blue)+arrow(Q+(i===4?14:-14),243,i===4?1:-1,orange);
+ if(i>1&&final){
+  for(let k=1;k<3;k++){
+   const x=A+(Q-A)*k/3;
+   if(Math.abs(x-P)>1)s+=line(x,y-14,x,y+14,teal,3);
+  }
+ }
+ s+=txt(380,72,i===4?'同向运动　　P 每秒走 1 cm，Q 每秒走 2 cm':'相向运动　　P 每秒走 1 cm，Q 每秒走 2 cm',19,muted);
+ s+=ratio(201,294,'AP ＝ '+(i===3&&final?'30/7':exact(p))+' cm',blue)+ratio(550,294,'PQ ＝ '+(i===3&&final?'15/7':exact(q-p))+' cm',orange);
+ const msg=['', 'P、Q 相遇　　15 ÷ (1 + 2) ＝ 5 s','AP∶PQ ＝ 3∶6 ＝ 1∶2','AP∶PQ ＝ (30/7)∶(15/7) ＝ 2∶1','AP∶PQ ＝ 10∶5 ＝ 2∶1'][i];
+ return s+txt(380,355,final?msg:i===4?'PQ ＝ (2 − 1)(t − 5) ＝ t − 5':'PQ ＝ 15 − (1 + 2)t ＝ 15 − 3t',24,teal,650);
+},
+ans:'（1）每份长 15 ÷ 3＝5（cm）。从 D 起取一份或两份，得 <b>DP＝5 cm 或 10 cm</b>。<br>（2）① 相遇时，AP＋BQ＝AB，即 <i>t</i>＋2<i>t</i>＝15，解得 <b><i>t</i>＝5</b>。<br>② AP＝<i>t</i>。按相遇前后分别讨论。<br><b>相遇前</b>，PQ＝15−3<i>t</i>。<br>若 AP∶PQ＝1∶2，则 2<i>t</i>＝15−3<i>t</i>，得 <i>t</i>＝3。<br>若 AP∶PQ＝2∶1，则 <i>t</i>＝2(15−3<i>t</i>)，得 <i>t</i>＝'+frac(30,7)+'。<br><b>相遇后</b>，PQ＝(2−1)(<i>t</i>−5)＝<i>t</i>−5。因为 AP＞PQ，只能有 AP∶PQ＝2∶1。由 <i>t</i>＝2(<i>t</i>−5)，得 <i>t</i>＝10。<br>所以 <b><i>t</i>＝3、'+frac(30,7)+' 或 10</b>。',
+ex:'在相同条件下，点 P 何时是线段 AQ 的中点？',
+sol:'相遇前，AP＝PQ，即 t＝15−3t，得 t＝3.75。相遇后 AP 比 PQ 长 5 cm，不能相等。所以只有出发后 3.75 s 这一个时刻。'
+});
+})();
+
 lessons.sort((a,b)=>a.p-b.p)
 const $=id=>document.getElementById(id),put=(id,s)=>$(id).innerHTML=s,icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>',right=icon('M9 5l7 7-7 7'),pad=n=>String(n).padStart(2,'0');
 put('menu',icon('M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12')+'目录')
@@ -605,7 +868,7 @@ put('reset',icon('M4 10a8 8 0 1 1 1 7M4 4v6h6'))
 put('next','下一题'+right);put('back',icon('M15 5l-7 7 7 7')+'上一题')
 $('answer').firstChild.insertAdjacentHTML('afterbegin',icon('M4 3h16v18H4zM8 8h8m-8 5h8m-8 4h4'))
 $('extra').firstChild.insertAdjacentHTML('afterbegin',icon('M12 2 1 8l11 6 11-6zM2 13l10 6 10-6M2 18l10 5 10-5'))
-const chapter=p=>p<102?'6.1.1　立体图形和平面图形':p<104?'6.1.1　从不同方向看立体图形与立体图形的展开图':p<106?'6.1.2　点、线、面、体':'6.2.1　直线、射线、线段'
+const chapter=p=>p<102?'6.1.1　立体图形和平面图形':p<104?'6.1.1　从不同方向看立体图形与立体图形的展开图':p<106?'6.1.2　点、线、面、体':p<108?'6.2.1　直线、射线、线段':'6.2.2　线段的比较与运算'
 let idx=0,L,k=0,u=0,run=false,raf,then,zoom=false;
 function paint(){
  $('seek').value=Math.round(u*1000);
@@ -630,7 +893,9 @@ function focusMode(v){
 }
 function goLesson(j){
  if(j<0||j>=lessons.length)return;
- idx=j;L=lessons[j];$('catalog').close();focusMode(false);
+ idx=j;L=lessons[j];
+ if(location.protocol.startsWith('http')&&location.hash!=='#lesson-'+(j+1))history.replaceState(null,'','#lesson-'+(j+1));
+ $('catalog').close();focusMode(false);
  put('trail','<b>第六章　几何图形初步</b><em> / </em>'+chapter(L.p)+(L.p<104?'<em> / </em>第'+(L.p==101?'1':'2')+'课时':''))
  put('source','<mark>第 '+L.p+' 页</mark>'+L.no)
  put('heading',L.title);put('question',L.q.replaceAll('____','<span style="letter-spacing:0">____</span>'))
@@ -658,5 +923,11 @@ document.addEventListener('keydown',e=>{
  if($('catalog').open||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='INPUT')return
  if(e.key==='ArrowLeft')goLesson(idx-1);else if(e.key==='ArrowRight')goLesson(idx+1);else if(e.key==='Escape'&&zoom)focusMode(false);else if(e.key===' '){e.preventDefault();play()}else if(e.key==='ArrowDown'){e.preventDefault();advance()}else if(e.key==='ArrowUp'){e.preventDefault();step(Math.max(0,k-1))}
 })
-goLesson(0)
+function startLesson(){
+ const match=location.hash.match(/^#lesson-(\d+)$/);
+ const n=match?Number(match[1]):1;
+ goLesson(n>0&&n<=lessons.length?n-1:0)
+}
+window.addEventListener('hashchange',startLesson)
+startLesson()
 </script></html>
