@@ -7,7 +7,7 @@ aside{min-width:0;padding:clamp(18px,1.8vw,32px);align-self:start;position:stick
 @media(max-width:950px){article{display:flex;flex-direction:column}section{width:100%;border:none;border-bottom:1px solid var(--l)}aside{width:100%;position:static}.bar,main,footer{width:94%}.brand small,#numbers{display:none}#counter{display:block}.trail{font-size:14px;flex-wrap:wrap;gap:4px 8px;padding:11px 0;min-height:46px}.bar{height:59px}.brand{font-size:17px;gap:6px}.logo{width:31px}.row{gap:3px}.row button{padding:7px}.row button span{display:none}.controls{gap:5px}.controls button{padding:9px;font-size:14px}.steps{gap:2px}.steps button{padding:6px;font-size:13px}.prose{line-height:1.7}section{padding:18px}h1{margin:7px 0 10px}.source,summary{font-size:16px}summary{padding:10px 2px}#answer{margin-top:12px}aside{padding:14px 10px}.stage{background-size:14px 14px}.note{font-size:16px}.focus aside{padding:10px}.focus #view{min-height:0;max-height:none}dialog button.entry{grid-template-columns:98px 1fr;font-size:14px}dialog button span{font-size:12px}}
 </style>
 <header><div class="bar"><div class="brand"><svg class="logo" viewBox="0 0 40 44"><path d="M20 1 39 11 20 21 1 11Z" fill="#80acff"/><path d="M1 13 19 23V43L1 33Z" fill="#2864dc"/><path d="M39 13 21 23V43L39 33Z" fill="#163e94"/><path d="M20 1 30 6 11 16 1 11Z" fill="#ffda64"/></svg>几何图形初步<small>人教版 · 七年级上册　/　第六章</small></div><div class="row"><button id="menu" class="outline"></button><button id="focus" title="放大演示"></button><button id="full" title="全屏" aria-label="全屏"></button></div></div></header>
-<main><div class="trail" id="trail"></div><article><section><div class="source" id="source"></div><h1 id="heading"></h1><div class="prose" id="question"></div><details id="answer"><summary>解答</summary><div class="prose" id="ans"></div></details><details id="extra"><summary>拓展</summary><div class="prose"><div id="ex"></div><details id="solution"><summary>查看答案</summary><div id="sol"></div></details></div></details></section>
+<main><div class="trail" id="trail"></div><article><section><div class="source" id="source"></div><h1 id="heading"></h1><div class="prose" id="question"></div><details id="answer" open><summary>解答</summary><div class="prose" id="ans"></div></details><details id="extra"><summary>拓展</summary><div class="prose"><div id="ex"></div><details id="solution"><summary>查看答案</summary><div id="sol"></div></details></div></details></section>
 <aside><div class="steps" id="steps"></div><div class="stage"><svg id="view" viewBox="0 0 760 400" role="img"></svg></div><div class="note" id="note"></div><div class="controls"><button id="play" class="primary"></button><button id="reset" title="回到题图" aria-label="回到题图"></button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="分步动画进度"><button id="nextStep" class="outline"></button></div></aside></article></main>
 <footer><button id="back" class="outline"></button><div id="numbers"></div><div id="counter"></div><button id="next" class="outline"></button></footer>
 <dialog id="catalog"><div class="row"><h2>题目目录</h2><button id="close" aria-label="关闭目录">✕</button></div><div id="entries"></div></dialog>
@@ -21,35 +21,57 @@ frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 ;(()=>{
 const clip=v=>Math.max(0,Math.min(1,v)),grp=(v,s)=>'<g opacity="'+clip(v)+'">'+s+'</g>', names=['','','','三','四','五','六','七','八'], label=(x,y,n)=>txt(x,y,names[n]+'棱柱',22,ink,650);
 function prism(x,y,n,r,h,k,t){
- const a=-Math.PI/2+(n%2?0:Math.PI/n)+(n===5?0.24:0.12),
- top=Array.from({length:n},(_,j)=>[x+r*Math.cos(a+2*Math.PI*j/n),y+r*.42*Math.sin(a+2*Math.PI*j/n)]), base=top.map(([u,v])=>[u,v+h]);
- let s='',edges=[],vertices=top.concat(base),faces=[];
- for(let j=0;j<n;j++){
-  const u=(j+1)%n,seen=top[j][0]>top[u][0],prev=top[(j+n-1)%n][0]>top[j][0];
-  edges[j]=[top[j],top[u],true];edges[j+n]=[base[j],base[u],seen];edges[j+2*n]=[top[j],base[j],seen||prev];
-  faces.push([top[j],top[u],base[u],base[j]]);
-  if(seen)s+=poly(faces[j],j%2?'#d9e8ff':'#eaf4ff','none',0);
- }
- s+=poly(top,'#ebfaf7','none',0);
+ const step=2*Math.PI/n,start=-Math.PI/2+(n%2?0:Math.PI/n)+(n===4 ? .36 : n===5 ? .08 : .16);
+ const count=t*(n+2),smooth=q=>{q=clip(q);return q*q*(3-2*q)};
+ // Spin the nearest side into view first, then bring each following side to the front.
+ const first=Math.round((Math.PI/2-start)/step-.5),turn=Math.PI/2-start-(first+.5)*step;
+ let a=start,tilt=.42;
  if(k===2){
-  const count=t*(n+2);
-  for(const [j,f] of [top,base,...faces].entries())s+=grp(count-j,poly(f,j<2?'#49cdb8aa':'#6d9df54d','none',0));
+  tilt*=1-2*smooth((count-.8)/.9)+2*smooth((count-1.8)/.9);
+  a+=turn*smooth((count-1.8)/.9);
+  for(let j=1;j<n;j++)a-=step*smooth((count-1.8-j)/.9);
  }
- for(let [j,[A,B,v]] of edges.entries()){
-  const ds=v?'':'6 6';
-  s+=line(...A,...B,v?ink:muted,v?2.5:1.8,ds);
-  if(k===1){
-    const u=clip(3*n*t-j);
-    if(u)s+=line(...A,A[0]+u*(B[0]-A[0]),A[1]+u*(B[1]-A[1]),j>=2*n?orange:blue,4,ds);
+ const top=Array.from({length:n},(_,j)=>[x+r*Math.cos(a+step*j),y+r*tilt*Math.sin(a+step*j)]),
+ base=top.map(([u,v])=>[u,v+h]),front=top.map(([u],j)=>u>top[(j+1)%n][0]+1e-6);
+ let s='',edges=[],back='',near='';
+ if(Math.abs(tilt)>1e-6){
+  const under=tilt<0,cap=under?base:top;
+  s+=poly(cap,'#ebfaf7','none',0);
+  if(k===2)s+=grp(clip((count-(under?1:0))*2),poly(cap,'#68d5bf','none',0));
+ }
+ for(let j=0;j<n;j++){
+  const u=(j+1)%n,seen=front[j],prev=front[(j+n-1)%n];
+  edges[j]=[top[j],top[u],tilt>0||seen];
+  edges[j+n]=[base[j],base[u],tilt<0||seen];
+  edges[j+2*n]=[top[j],base[j],seen||prev];
+  if(!seen)continue;
+  const face=[top[j],top[u],base[u],base[j]];
+  s+=poly(face,j%2?'#d9e8ff':'#eaf4ff','none',0);
+  if(k===2){
+   const v=count-2-(j-first+n)%n;
+   if(v>0)s+=grp(clip(v*2),poly(face,v<1?'#76afff':'#a6c9ff','none',0));
   }
  }
- if(k===0)vertices.forEach(([u,v],j)=>{const q=clip(t*2*n-j);if(q)s+=dot(u,v,7*q,'white')+dot(u,v,5.3*q,orange)});
+ // Put dashed construction lines behind all visible outlines. Count only exposed faces.
+ for(const [j,[A,B,visible]] of edges.entries()){
+  if(!visible&&k===2)continue;
+  const ds=visible?'':'6 6';
+  let stroke=line(...A,...B,visible?ink:muted,visible?2.5:1.8,ds);
+  if(k===1){
+   const u=clip(3*n*t-j);
+   if(u)stroke+=line(...A,A[0]+u*(B[0]-A[0]),A[1]+u*(B[1]-A[1]),j>=2*n?orange:blue,visible?4:2.6,ds);
+  }
+  if(visible)near+=stroke;else back+=stroke;
+ }
+ s+=back+near;
+ if(k===0)top.concat(base).forEach(([u,v],j)=>{const q=clip(t*2*n-j);if(q)s+=dot(u,v,7*q,'white')+dot(u,v,5.3*q,orange)});
  return s;
 }
 const table104='<table><tr><th>名称</th><th>三棱柱</th><th>四棱柱</th><th>五棱柱</th><th>六棱柱</th></tr><tr><td>顶点数 <i>a</i></td><td>6</td><td>8</td><td>10</td><td>12</td></tr><tr><td>棱数 <i>b</i></td><td>9</td><td>12</td><td>15</td><td>18</td></tr><tr><td>面数 <i>c</i></td><td>5</td><td>6</td><td>7</td><td>8</td></tr></table>';
 lessons.push({
 p:101,no:'C组 第8题',title:'棱柱的顶点、棱与面',
 q:'如图，左边的几何体叫作三棱柱，它有 5 个面、9 条棱、6 个顶点，中间和右边的几何体分别是四棱柱和五棱柱。<br>（1）四棱柱有____个顶点，____条棱，____个面。<br>（2）五棱柱有____个顶点，____条棱，____个面。<br>（3）你能由此猜出六棱柱、七棱柱分别有几个顶点、几条棱、几个面吗？<br>（4）<i>n</i> 棱柱有几个顶点、几条棱、几个面？',
+linear:[2],durations:[3500,4800,7800,3200],
 steps:['数顶点','数棱','数面','归纳规律'],
 notes:['上、下底面各有几个顶点？','蓝色为两个底面的棱，橙色为连接对应顶点的侧棱。','先数两个底面，再看每条底边对应几个侧面。','底面每多一条边，顶点、棱、面各增加多少？'],
 draw(i,t){
@@ -75,6 +97,7 @@ sol:'解：3<i>n</i> = 24，解得 <i>n</i> = 8。<br>答：八棱柱有 16 个�
 },{
 p:104,no:'课堂探究 例1',title:'顶点数、棱数与面数的关系',
 q:'（1）观察下列多面体，并把下表补充完整。<br>（2）观察上表中的结果，你能发现 <i>a</i>，<i>b</i>，<i>c</i> 之间有什么关系吗？请写出关系式。',
+linear:[2],durations:[3500,4800,7800,3200],
 steps:['填顶点数','填棱数','填面数','比较差值'],
 notes:['两个底面上的顶点一一对应。','把棱分成上底面、下底面和侧棱三组。','底面的边数等于侧面的个数。','把顶点数与面数相加，再减去棱数。'],
 draw(i,t){
@@ -150,17 +173,85 @@ sol:'解：原有的三条棱只缩短，三个中点成为新顶点。<br>答�
 });
 })();
 (()=>{
-const fade=(q,s)=>'<g opacity="'+Math.max(0,Math.min(q,1))+'">'+s+'</g>',light=['#d9eaff','#bbdfef','#e6f2ff','#a9d7fc','#c3efe7','#ffe3c4'];
+const fade=(q,s)=>'<g opacity="'+Math.max(0,Math.min(q,1))+'">'+s+'</g>',light=['#97c3ff','#dcebff','#97c3ff','#dcebff','#91e1ce','#ffcb91'];
+// 比较两面投影实际重叠处的深度。按面心排序会让长纸片遮住前面的短纸片。
+function byDepth(faces){
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const area=p=>cross(p[0],p[1],p[3]);
+ function depth(p,q){
+  const [a,b,,d]=p;
+  return a[2]+((b[2]-a[2])*cross(a,q,d)+(d[2]-a[2])*cross(a,b,q))/area(p);
+ }
+ function overlap(p,q){
+  let v=p;
+  for(let i=0;i<4&&v.length;i++){
+   const f=x=>Math.sign(area(q))*cross(q[i],q[(i+1)%4],x);
+   const next=[];
+   v.forEach((a,j)=>{
+    const b=v[(j+1)%v.length],u=f(a),w=f(b);
+    if(u>=0)next.push(a);
+    if(u*w<0)next.push([0,1].map(k=>a[k]+u/(u-w)*(b[k]-a[k])));
+   });
+   v=next;
+  }
+  if(!v.some((a,i)=>Math.abs(cross(v[0],a,v[(i+1)%v.length]))>1e-8))return null;
+  return [0,1].map(k=>v.reduce((s,x)=>s+x[k],0)/v.length);
+ }
+ const behind=faces.map(()=>new Set());
+ faces.forEach((p,i)=>faces.slice(0,i).forEach((q,j)=>{
+  if(Math.abs(area(p))<1e-8||Math.abs(area(q))<1e-8)return;
+  const x=overlap(p,q);if(!x)return;
+  if(depth(p,x)>depth(q,x))behind[i].add(j);else behind[j].add(i);
+ }));
+ const todo=faces.map((_,i)=>i),order=[];
+ while(todo.length){
+  const n=todo.findIndex(i=>!behind[i].size);
+  const [j]=todo.splice(Math.max(0,n),1);order.push(j);behind.forEach(set=>set.delete(j));
+ }
+ return order;
+}
+function foldBox(t,X,Y){
+ const ramp=(a,b)=>{const v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v)};
+ const C=Math.cos,S=Math.sin,Q=Math.PI/2;
+ const side=Q*ramp(.05,.27),front=side+Q*ramp(.31,.51),base=Q*ramp(.55,.69),lid=Q*ramp(.81,.96);
+ const yaw=-.48*ramp(0,.22)+1.09*ramp(.69,.81),pitch=-.45*ramp(0,.27)+.96*ramp(.69,.81);
+ // y 轴朝下，z 轴朝向观察者。前片随右侧片转动，底片随前片转动。
+ const right=(u,y)=>[4+u*C(side),y,u*S(side)];
+ const face=(u,y,d=0)=>{const [x,,z]=right(2,y);return [x+u*C(front)-d*S(front),y,z+u*S(front)+d*C(front)]};
+ const quad=(a,b,c,d)=>[a,b,c,d];
+ const F=[
+ quad([-2*C(side),0,2*S(side)],[0,0,0],[0,8,0],[-2*C(side),8,2*S(side)]),
+ quad([0,0,0],[4,0,0],[4,8,0],[0,8,0]),
+ quad(right(0,0),right(2,0),right(2,8),right(0,8)),
+ quad(face(0,0),face(4,0),face(4,8),face(0,8)),
+ quad([0,0,0],[4,0,0],[4,-2*C(lid),2*S(lid)],[0,-2*C(lid),2*S(lid)]),
+ quad(face(0,8),face(4,8),face(4,8+2*C(base),2*S(base)),face(0,8+2*C(base),2*S(base)))];
+ const pts=F.map(f=>f.map(([x,y,z])=>[x*C(yaw)-z*S(yaw),y*C(pitch)+(x*S(yaw)+z*C(yaw))*S(pitch),(x*S(yaw)+z*C(yaw))*C(pitch)-y*S(pitch)]));
+ const range=j=>{const a=pts.flat().map(p=>p[j]);return (Math.min(...a)+Math.max(...a))/2};
+ const cx=range(0),cy=range(1),scale=20+3*ramp(.17,.4)+4*ramp(.82,1);
+ const P=pts.map(f=>f.map(([x,y])=>[607+scale*(x-cx),200+scale*(y-cy)]));
+ const phase=t<.29?0:t<.53?1:t<.7?2:t<.8?3:t<.965?4:5;
+ let s=txt(607,30,['折起两个窄侧面','合拢最后一个侧面','向内折，封住盒底','转到上方观察','沿折痕盖上盒盖','纸盒拼好了'][phase],21,blue,650);
+ const folds=[[[2,0,2,8],[6,0,6,8]],[[8,0,8,8]],[[8,8,12,8]],[],[[2,0,6,0]],[]][phase];
+ for(const [x,y,u,v] of folds)s+=line(X(x),Y(y),X(u),Y(v),orange,4,'7 4');
+ const order=byDepth(pts);
+ for(const j of order)s+=poly(P[j],light[j],ink,1.9);
+ const hinges=[[[0,1,2],[2,0,3]],[[3,0,3]],[[5,0,1]],[],[[4,0,1]],[]][phase];
+ for(const [j,a,b] of hinges)s+=line(...P[j][a],...P[j][b],orange,3.3,'7 4');
+ return s+txt(607,368,['两条折痕同时转动','两条自由边相接','底面与盒口一样大','还剩一个开口','四条边恰好对齐','4 个侧面，2 个底面'][phase],18,teal,600);
+}
+
 lessons.push({
 p:102,no:"课堂探究 例1",title:"小正方体的拼搭与视图",
 q:"5 个棱长为 1 的正方体组成如图所示的几何体。<br>（1）该几何体的体积是____（立方单位），表面积是____（平方单位）。<br>（2）画出该几何体从前面和左面看到的图形。",
+durations:[3500,4200,3800],
 steps:["分开数接触面","从前面看","从左面看"],
 notes:["每分开一对相贴的面，就多露出两个小正方形。","从前面看，按列记录最高层数。","视线从正前方转到左侧，近处的两块正好挡住后面的方块。"],
 draw(i,t){
-const a=i===0?t:0,b=i===1?t:i===2?1:0,c=i===2?t:0;
+const a=i===0?t:i===1?Math.max(0,1-t/.42):0,b=i===1?Math.max(0,(t-.42)/.58):i===2?1:0,c=i===2?t:0;
 let s='',k=72,dx=30*(1-b),dy=27*(1-b),gap=38*a,x0=205-1.5*k-dx/2-gap,y0=275+dy/2+gap/2;
-// 先画远处的整列，再画近处的整列。同列由下往上画。
-const blocks=[[2,0],[2,1],[1,0],[0,0],[0,1]];
+// 斜视时右侧和上层更靠近观察者，左视时左列最近。
+const blocks=[[0,0],[1,0],[2,0],[0,1],[2,1]];
 for(const [m,n] of blocks){
 const x=x0+m*(k+gap),y=y0-n*(k+gap);
 const coveredTop=!n&&m!==1,coveredRight=!n&&m!==2;
@@ -172,10 +263,10 @@ s+=poly([[x,y],[x+k,y],[x+k,y-k],[x,y-k]],'#c9e1ff');
 }
 s+=txt(204,355,i===0?'前面 ↑':'前面',21,blue,650)+line(415,46,415,350,'#d9e1ee',1.5);
 if(!i) return s+txt(584,121,'小正方体',22,muted)+txt(584,177,'5 个',36,blue,700)+fade(a,txt(584,245,'相贴的面',22,muted)+txt(584,298,'4 对',36,orange,700));
-if(i===1) return s+fade(t,txt(582,122,'各列高度',22,muted)+txt(582,190,'2　1　2',33,blue,650)+txt(582,256,'共 5 个方格',22));
+if(i===1) return s+fade(b,txt(582,122,'各列高度',22,muted)+txt(582,190,'2　1　2',33,blue,650)+txt(582,256,'共 5 个方格',22));
 // 正交投影。正面逐渐变窄，左侧面逐渐展开，五块始终保持相贴。
 const angle=c*Math.PI/2,w=c===1?0:k*Math.cos(angle),depth=k*Math.sin(angle);
-for(const [m,n] of blocks){
+for(const [m,n] of [[2,0],[2,1],[1,0],[0,0],[0,1]]){
 const x=587+(m-1.5)*w+depth/2,y=275-k*n;
 if(depth>0&&(m===0||(m===2&&n===1)))
  s+=poly([[x-depth,y],[x,y],[x,y-k],[x-depth,y-k]],'#b6eee4');
@@ -191,9 +282,11 @@ sol:"新正方体有 3 个面与原几何体相贴，表面积增加 6 − 2 × 
 {
 p:103,no:"A组 第5题",title:"由展开图求纸盒体积",
 q:"某长方体纸盒的表面展开图如图所示，根据图中数据可得该长方体纸盒的体积为____ cm³。",
-steps:["比较两段横长","确定底面边长","扣除底面求高"],
-notes:["四个侧面的宽交替相等，把 6 cm 的线段向左平移。","8 cm 比 6 cm 多出一条短边。","10 cm 包含纸盒的高和一条底面短边。"],
+linear:[0],durations:[9600,3200,2800,2800],
+steps:["折成纸盒","比较两段横长","确定底面边长","扣除底面求高"],
+notes:["对照左图的橙色折痕，看右边的六个面怎样围成纸盒。","四个侧面的宽交替相等，把 6 cm 的线段向左平移。","8 cm 比 6 cm 多出一条短边。","10 cm 包含纸盒的高和一条底面短边。"],
 draw(i,t){
+const folding=i===0; i--;
 let s='',a=i===0?t:1,b=i===1?t:i===2?1:0,c=i===2?t:0;
 const X=u=>103+23*u,Y=v=>91+23*v;
 for(const [j,[u,v,w,h]] of [[0,0,2,8],[2,0,4,8],[6,0,2,8],[8,0,4,8],[2,-2,4,2],[8,8,4,2]].entries())s+=poly([[X(u),Y(v)],[X(u+w),Y(v)],[X(u+w),Y(v+h)],[X(u),Y(v+h)]],light[j]);
@@ -203,6 +296,7 @@ return line(x,y,z,y,col,2)+line(x,y-7,x,y+7,col,2)+line(z,y-7,z,y+7,col,2)+txt((
 }
 s+=line(X(8),Y(0),X(8),37,muted,1.5,'4 4')+line(X(12),Y(0),X(12),37,muted,1.5,'4 4')+line(X(6),Y(0),X(6),37,muted,1.5,'4 4')+dim(6,12,42,'6 cm',blue)+dim(0,8,344,'8 cm',ink)+line(X(0),Y(8),X(0),344,muted,1.5,'4 4')+line(X(8),Y(8),X(8),344,muted,1.5,'4 4');
 s+=line(401,91,401,321,ink,2)+line(391,91,411,91)+line(391,321,411,321)+txt(447,206,'10 cm',20);
+if(folding)return s+foldBox(t,X,Y);
 s+=fade(a,dim(6-6*a,12-6*a,42+264*a,'6 cm',blue))+fade(b,dim(6,8,306,'2',orange)+txt(126,180,'2',24,orange,700)+txt(195,180,'4',24,teal,700)+txt(264,180,'2',24,orange,700)+txt(333,180,'4',24,teal,700));
 s+=fade(a,txt(603,84,'短边',20,muted)+txt(603,121,'8 − 6 = 2 cm',24,orange,650))+fade(b,txt(603,180,'长边',20,muted)+txt(603,217,'6 − 2 = 4 cm',24,teal,650));
 return s+fade(c,txt(603,276,'高',20,muted)+txt(603,313,'10 − 2 = 8 cm',24,blue,650)+line(382,321,382,321-46*c,orange,6)+line(382,91,382,91+184*c,blue,6)+txt(333,298,'2',21,orange,700));
@@ -214,13 +308,15 @@ sol:"两个底面共 2 × 2 × 4 = 16（cm²），四个侧面共 2 × (2 + 4) �
 {
 p:103,no:"B组 第8题",title:"正方体的相对面",
 q:"如图是一个正方体的平面展开图，如果正方体相对面上的数互为相反数，求 2<i>x</i> + 3<i>y</i> 的值。",
+linear:[0],durations:[4900,3400,2800],
 steps:["折起四个侧面","盖上最后一面","配对列式"],
 notes:["固定 −5 所在的面，观察哪些面两两平行。","折起最左端的面，它与哪个面相对？","颜色相同的两个面相对，所标的数之和为 0。"],
 draw(i,t){
-const a=(i?1:t)*Math.PI/2,b=a+(i===0?0:i===1?t:1)*Math.PI/2,
+const sweep=(x)=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
+const a=(i?1:sweep(t*1.6))*Math.PI/2,cap=(i?1:sweep((t-.42)/.58))*Math.PI/2,b=a+(i===0?0:i===1?t:1)*Math.PI/2,
 C=Math.cos,S=Math.sin,th=.6*S(a),ph=.47*S(a),
 labels=['2x+y','1','−5','−1','x−1','2'],cols=['#ffdab6','#bdeddf','#ffdab6','#bdeddf','#caddff','#caddff'];
-const F=[(u,v)=>[-C(a)-(1-u)*C(b),v,S(a)+(1-u)*S(b)],(u,v)=>[-(1-u)*C(a),v,(1-u)*S(a)],(u,v)=>[u,v,0],(u,v)=>[1+u*C(a),v,u*S(a)],(u,v)=>[u,-(1-v)*C(a),(1-v)*S(a)],(u,v)=>[u,1+v*C(a),v*S(a)]];
+const F=[(u,v)=>[-C(a)-(1-u)*C(b),v,S(a)+(1-u)*S(b)],(u,v)=>[-(1-u)*C(a),v,(1-u)*S(a)],(u,v)=>[u,v,0],(u,v)=>[1+u*C(a),v,u*S(a)],(u,v)=>[u,-(1-v)*C(cap),(1-v)*S(cap)],(u,v)=>[u,1+v*C(cap),v*S(cap)]];
 let s='';
 for(let j=0;j<6;j++){
 const x=[43,138,233,328,233,233][j],y=[153,153,153,153,58,248][j];
@@ -232,15 +328,25 @@ x-=.5;y-=.5;z-=.5*S(a);
 const d=x*S(th)+z*C(th);
 return [x*C(th)-z*S(th),y*C(ph)+d*S(ph),d*C(ph)-y*S(ph)];
 }
-const faces=F.map((f,j)=>({j,p:[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>proj(f(u,v))),m:proj(f(.5,.5))})).sort((r,h)=>r.m[2]-h.m[2]);
+const faces=F.map((f,j)=>({j,p:[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>proj(f(u,v))),m:proj(f(.5,.5))}));
 let P=faces.flatMap(r=>r.p),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),w=Math.max(...X)-Math.min(...X),h=Math.max(...Y)-Math.min(...Y),k=Math.min(270/w,280/h);
 function tr([x,y]){return [594+k*(x-Math.min(...X)-w/2),200+k*(y-Math.min(...Y)-h/2)]}
 let out='';
-for(const {p,j,m} of faces){
+const order=byDepth(faces.map(f=>f.p));
+for(const [pos,index] of order.entries()){
+const {p,j,m}=faces[index];
 const q=p.map(tr),[x,y]=tr(m),area=Math.abs((q[1][0]-q[0][0])*(q[3][1]-q[0][1])-(q[1][1]-q[0][1])*(q[3][0]-q[0][0]));
-out+=poly(q,cols[j])+fade(Math.min(1,area/k/k*3-.4),txt(x,y,labels[j],Math.min(22,k*.27),ink,700));
+const id='cube-label-'+j;
+const obscured=order.slice(pos+1).some(n=>{
+ const points=faces[n].p.map(tr);
+ return [[0,0],[-9,0],[9,0],[0,-9],[0,9]].some(([dx,dy])=>{
+  const sides=points.map(([u,v],l)=>{const [a,b]=points[(l+1)%4];return (a-u)*(y+dy-v)-(b-v)*(x+dx-u)});
+  return sides.every(v=>v>0)||sides.every(v=>v<0);
+ });
+});
+out+=poly(q,cols[j])+'<clipPath id="'+id+'">'+poly(q,'white','none',0)+'</clipPath><g clip-path="url(#'+id+')">'+fade(obscured?0:Math.min(1,area/k/k*3-.5),txt(x,y,labels[j],Math.min(22,k*.25),ink,700))+'</g>';
 }
-return s+fade(S(a)*3,out);
+return s+out;
 },
 ans:"解：由相对面上的数互为相反数，得 <i>x</i> − 1 = −2，所以 <i>x</i> = −1。<br>又 2<i>x</i> + <i>y</i> = 5，所以 <i>y</i> = 7。<br>故 2<i>x</i> + 3<i>y</i> = −2 + 21 = <b>19</b>。",
 ex:"若把 −5 改为 −3，其余标记不变，2<i>x</i> + 3<i>y</i> 的值是多少？",
@@ -271,7 +377,7 @@ steps:['点移动','线段平移','三角形平移','圆平移'],notes:['点沿�
 draw(i,t){
 if(i==0)return line(120,200,640,200,muted,2,'7 8')+line(120,200,120+t*520,200,blue,5)+dot(120,200)+dot(640,200)+dot(120+t*520,200,10,orange)+txt(120,240,'A')+txt(640,240,'B');
 if(i==1){let x=t*146,y=314-228*t;return poly([[150,314],[466,314],[466+x,y],[150+x,y]],'#caddff',blue)+line(150+x,y,466+x,y,orange,6)+dot(150+x,y,6,orange)+dot(466+x,y,6,orange)}
-if(i==2){let a=[[139,327],[403,327],[259,143]],b=a.map(([x,y])=>[x+210*t,y-92*t]);return poly(a,'#d5e5ff',blue)+poly([a[2],a[1],b[1],b[2]],'#90b7ef',blue)+poly([a[0],a[2],b[2],b[0]],'#d9edff',blue)+line(...a[0],...b[0],blue,2,'6 5')+poly(b,'#ffdaaa99',orange,4)}
+if(i==2){let a=[[139,327],[403,327],[259,143]],b=a.map(([x,y])=>[x+210*t,y-92*t]);return poly([a[0],a[1],b[1],b[0]],'#90b7ef',blue)+poly([a[0],a[2],b[2],b[0]],'#d9edff',blue)+poly(b,'#ffdaaa',orange,4)+(t>0?line(...a[1],...a[2],muted,1.8,'6 5'):'')}
 let y=300-t*200;
 return ellipse(194,300,94,26,'none',blue)+poly([[100,300],[100,y],[288,y],[288,300]],'#dbeaff','none')+line(100,y,100,300,blue)+line(288,y,288,300,blue)+ellipse(194,y,94,26,'#ffe2bf',orange,3)+dot(560,200,100,'#d9e8ff')+ellipse(560,200,100,100,'none',blue)+ellipse(560,y,Math.sqrt(Math.max(0,10000-(y-200)**2)),25*Math.sqrt(4*t*(1-t)),'#ffdcac',orange,3)+txt(194,362,'沿轴平移')+txt(560,362,'球的平行截面')
 },
@@ -286,8 +392,18 @@ let R=64,H=80,F='#dceaff';
 if(k===1){
 let a=[[-55,-55],[23,-55],[23,81],[-55,81]],b=a.map(([x,y])=>[x+34,y-28]);
 return poly(a,F)+poly([a[0],a[1],b[1],b[0]],'#edf4ff')+poly([a[1],a[2],b[2],b[1]],'#a9caff')+line(...b[0],...b[3],muted,2,'5 4')+line(...b[3],...b[2],muted,2,'5 4')+line(...a[3],...b[3],muted,2,'5 4')}
-if(k==4){let n=k==1?4:6,a=Array.from({length:n},(_,j)=>[R*Math.cos((j+.5)*Math.PI*2/n),22*Math.sin((j+.5)*Math.PI*2/n)-58]),b=a.map(([x,y])=>[x,y+116]);
-return poly(b,F)+a.map((p,j)=>line(...p,...b[j],ink,2,p[1]<-58?'5 5':'')).join('')+poly(a,F)}
+if(k==4){
+ const a=Array.from({length:6},(_,j)=>[R*Math.cos(j*Math.PI/3+.23),22*Math.sin(j*Math.PI/3+.23)-58]),b=a.map(([x,y])=>[x,y+116]);
+ const front=a.map(([x],j)=>x>a[(j+1)%6][0]);
+ let body='',hidden='';
+ a.forEach((p,j)=>{
+  const h=(j+1)%6;
+  if(front[j])body+=poly([p,a[h],b[h],b[j]],j%2?F:'#bdd7ff');
+  else hidden+=line(...b[j],...b[h],muted,1.7,'5 5');
+  if(!front[j]&&!front[(j+5)%6])hidden+=line(...p,...b[j],muted,1.7,'5 5');
+ });
+ return body+hidden+poly(a,'#edf4ff');
+}
 let r=y=>k==0?R:k==2?(y+H)*.4:k==3?Math.sqrt(Math.max(0,H*H-y*y)):44+y*.25;
 function pt(y,a){return [r(y)*Math.cos(a),y*.94+r(y)*.32*Math.sin(a)]}
 let path=a=>Array.from({length:41},(_,j)=>pt(j*4-H,a));
@@ -354,7 +470,7 @@ q:'一位画家用边长为 1 cm 的正方体，在地上摆成如图所示的�
 steps:['分层计数','从上面看','从正面看','合计面积','继续搭建'],
 notes:['每层都摆成正方形。从上往下数，每层一排各有几块？','从上往下看，各层露出的水平面正好拼成一个大正方形。','同一方向的竖直面拼成三排，四个方向的面积相等。','只涂露出的面，贴地的底面不计。','从上往下数，第几层，每排就有几块，共有几排？'],
 draw(i,t){
- const f=i?1:t,u=i===1?t:i===2?1-t:0,w=i===2?t:i===3?1-t:0;
+ const f=i?1:t,topTime=i===1?t:i===2?1-t:0,u=Math.min(1,topTime/.85),w=i===2?t:i===3?1-t:0;
  const lift=i===0?t:i===1?1-t:0, count=i===4?5:3;
  const P=prj(380-190*f,i===4?183:187, i===4?46:70-12*lift,.43*(1-Math.max(u,w)),.43*(1-w)+(Math.PI/2-.43)*u);
  let s='',r='';
@@ -369,13 +485,13 @@ draw(i,t){
  }
  s+=g(show,layer);
  }
- if(u>.76){
+ if(topTime>.85){
  let top='';
  for(let x=0;x<3;x++)for(let y=0;y<3;y++){
  const a=x-1.5,b=y-1.5;
  top+=poly([P(a,b,0),P(a+1,b,0),P(a+1,b+1,0),P(a,b+1,0)],T[0],ink,1.6);
  }
- s+=g(fade((u-.76)/.24),top);
+ s+=g(fade((topTime-.85)/.15),top);
  }
  const row=(j,l,color=ink,size=25)=>txt(562,89+66*j,l,size,color,650);
  if(i===0)r=row(0,'第一层　1 × 1 = 1',blue)+row(1,'第二层　2 × 2 = 4',teal)+row(2,'第三层　3 × 3 = 9',orange)+g(fade(4*t-3),row(3.15,'1 + 4 + 9 = 14（个）'));
@@ -493,13 +609,13 @@ const chapter=p=>p<102?'6.1.1　立体图形和平面图形':p<104?'6.1.1　从�
 let idx=0,L,k=0,u=0,run=false,raf,then,zoom=false;
 function paint(){
  $('seek').value=Math.round(u*1000);
- put('view',L.draw(k,u*u*(3-2*u)));
+ put('view',L.draw(k,L.linear?.includes(k)?u:u*u*(3-2*u)));
 }
 function label(){
  put('play',run?icon('M7 5v14M17 5v14')+'暂停':icon('M6 3v18l14-9z')+(u===1?'重播':u?'继续':'播放'));
 }
 function halt(){cancelAnimationFrame(raf);run=false;label()}
-function frame(now){if(!run)return;u=Math.min(1,u+(now-then)/2800);then=now;paint();if(u===1)halt();else raf=requestAnimationFrame(frame)}
+function frame(now){if(!run)return;u=Math.min(1,u+(now-then)/(L.durations?.[k]??2800));then=now;paint();if(u===1)halt();else raf=requestAnimationFrame(frame)}
 function play(){if(run)return halt();if(u===1)u=0;run=true;then=performance.now();label();raf=requestAnimationFrame(frame)}
 function step(j,auto=true){
  k=j;u=0;halt();paint();put('note',L.notes[k]);put('nextStep',k===L.steps.length-1?'回到开头':'下一步'+right)
@@ -519,7 +635,8 @@ function goLesson(j){
  put('source','<mark>第 '+L.p+' 页</mark>'+L.no)
  put('heading',L.title);put('question',L.q.replaceAll('____','<span style="letter-spacing:0">____</span>'))
  for(let key of ['ans','ex','sol'])put(key,L[key])
- for(let key of ['answer','extra','solution'])$(key).open=false
+ $('answer').open=true
+ for(let key of ['extra','solution'])$(key).open=false
  $('view').setAttribute('aria-label',L.title+' 动画示意图')
  $('steps').dataset.label=chapter(L.p).split('　')[0]+'　P'+L.p+'　'+L.no;
  put('steps',L.steps.map((s,n)=>'<button onclick="step('+n+')"><small>'+pad(n+1)+'</small>'+s+'</button>').join(''))
